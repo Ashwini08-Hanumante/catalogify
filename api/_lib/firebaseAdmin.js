@@ -1,6 +1,7 @@
 import { initializeApp, getApps, cert } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 import { getLocalDb } from './localStore.js';
+import { getSupabaseDb, isSupabaseConfigured } from './supabaseStore.js';
 
 export class FirebaseConfigError extends Error {
   constructor(message) {
@@ -58,7 +59,11 @@ export function getAdminDb() {
         (process.env.FIREBASE_PRIVATE_KEY || '').trim())
   );
 
-  if (!hasFirebaseEnv && process.env.VERCEL !== '1') {
+  if (isSupabaseConfigured()) {
+    return getSupabaseDb();
+  }
+
+  if (!hasFirebaseEnv && process.env.VERCEL !== '1' && process.env.NETLIFY !== 'true') {
     return getLocalDb();
   }
 
